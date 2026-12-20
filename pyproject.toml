@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "configmap-reference-checker"
+version = "0.1.0"
+description = "Check that ConfigMap and Secret references in Kubernetes manifests resolve, that referenced keys exist, and that envFrom variable names do not collide. Never prints secret values. Dependencies: PyYAML."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Justin Are" }]
+requires-python = ">=3.11"
+keywords = ["kubernetes", "configmap", "secret", "manifests", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+configmap-refs = "configmap_reference_checker.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
