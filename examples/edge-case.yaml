@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: report-settings
+  namespace: prod
+data:
+  FORMAT: csv
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-report
+  namespace: prod
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: report
+              image: example.invalid/report:2.0.0
+              envFrom:
+                - configMapRef:
+                    name: report-settings
+                - secretRef:
+                    name: report-credentials
+                    optional: true
+              env:
+                - name: EXPORT_BUCKET
+                  valueFrom:
+                    configMapKeyRef:
+                      name: missing-settings
+                      key: BUCKET
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe
+  namespace: prod
+spec:
+  containers:
+    - name: probe
+      image: example.invalid/probe:0.3.1
+      volumeMounts:
+        - name: bundle
+          mountPath: /etc/bundle
+  volumes:
+    - name: bundle
+      projected:
+        sources:
+          - configMap:
+              name: report-settings
+              items:
+                - key: FORMAT
+                  path: format.txt
+                - key: MISSING_ITEM
+                  path: other.txt
+          - secret:
+              name: report-credentials
+              optional: true
